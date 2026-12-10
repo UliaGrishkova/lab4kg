@@ -1,8 +1,20 @@
 #include <Windows.h>
+bool isExitRequested = false;
 
 LRESULT CALLBACK WndProc(HWND hwnd,
 	UINT uMsg, WPARAM wParam, LPARAM lParam) 
 {
+	switch (uMsg)
+	{
+	case WM_KEYDOWN:
+		if (wParam == VK_ESCAPE)
+			DestroyWindow(hwnd);
+		return 0;
+	case WM_DESTROY:
+		isExitRequested = true;
+		PostQuitMessage(0);
+		return 0;
+	}
 	return DefWindowProc(hwnd, uMsg, wParam, lParam);
 }
 
@@ -34,10 +46,20 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int)
 	if (!hwnd)
 	{
 		MessageBox(nullptr, L"CreateWindowEx failed", L"Error", MB_OK);
-		
+		return 0;
 	}	
 	ShowWindow(hwnd, SW_SHOW);
 	UpdateWindow(hwnd);
+
+	MSG msg = {};
+	while (!isExitRequested)
+	{
+		while (PeekMessage(&msg, nullptr, 0, 0, PM_REMOVE))
+		{
+			TranslateMessage(&msg);
+			DispatchMessage(&msg);
+		}
+	}
 
 	
 	return 0;

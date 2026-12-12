@@ -132,6 +132,7 @@
   <ItemGroup>
     <ClInclude Include="Game.h" />
     <ClInclude Include="GameTimer.h" />
+    <ClInclude Include="Helpers.h" />
     <ClInclude Include="InputDevice.h" />
     <ClInclude Include="Window.h" />
   </ItemGroup>

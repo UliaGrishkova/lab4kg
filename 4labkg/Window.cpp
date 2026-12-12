@@ -74,6 +74,12 @@ LRESULT Window::HandleMessage(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam
 		isExitRequested = true;
 		PostQuitMessage(0);
 		return 0;
+
+	case WM_SIZE:
+		width = LOWORD(lParam);
+		height = HIWORD(lParam);
+		resized = true;
+		return 0;
 	}
 
 	return DefWindowProc(hwnd, uMsg, wParam, lParam);

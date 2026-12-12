@@ -34,6 +34,19 @@ int Game::Run()
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
 		}
+		if (window.WasResized())
+		{
+			clientWidth = window.GetWidth();
+			clientHeight = window.GetHeight();
+			if (clientWidth > 0 && clientHeight > 0)
+				OnResize();
+		}
+
+		if (clientWidth == 0 || clientHeight == 0)
+		{
+			Sleep(100);
+			continue;
+		}
 
 		timer.Tick();
 		CalculateFrameStats();

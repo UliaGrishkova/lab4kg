@@ -2,6 +2,7 @@
 #include "Helpers.h"
 #include "Window.h"
 #include "GameTimer.h"
+#include "Cube.h"
 
 class Game
 {
@@ -61,4 +62,6 @@ private:
 
 	D3D12_VIEWPORT viewport = {};
 	D3D12_RECT scissorRect = {};
+
+	Cube cube;
 };

@@ -19,6 +19,14 @@ bool Game::Initialize()
 	InitDirect3D();
 	OnResize();
 
+	ThrowIfFailed(commandList->Reset(commandAllocator.Get(), nullptr), "CommandList Reset failed");
+	cube.Initialize(device.Get(), commandList.Get());
+	ThrowIfFailed(commandList->Close(), "CommandList Close failed");
+
+	ID3D12CommandList* lists[] = { commandList.Get() };
+	commandQueue->ExecuteCommandLists(1, lists);
+	FlushCommandQueue();
+
 	return true;
 }
 
@@ -34,6 +42,7 @@ int Game::Run()
 			TranslateMessage(&msg);
 			DispatchMessage(&msg);
 		}
+
 		if (window.WasResized())
 		{
 			clientWidth = window.GetWidth();
@@ -51,7 +60,8 @@ int Game::Run()
 		timer.Tick();
 		CalculateFrameStats();
 		Update(timer.DeltaTime());
-		Draw();
+		if (!window.IsExitRequested())
+			Draw();
 
 		window.GetInput().EndFrame();
 	}
@@ -62,7 +72,12 @@ int Game::Run()
 void Game::Update(float dt)
 {
 	if (window.GetInput().IsKeyDown(VK_ESCAPE))
+	{
 		window.Close();
+		return;
+	}
+
+	cube.Update(dt, window.GetInput(), (float)clientWidth / (float)clientHeight);
 }
 
 void Game::Draw()
@@ -85,6 +100,8 @@ void Game::Draw()
 	D3D12_CPU_DESCRIPTOR_HANDLE rtv = CurrentBackBufferView();
 	D3D12_CPU_DESCRIPTOR_HANDLE dsv = DepthStencilView();
 	commandList->OMSetRenderTargets(1, &rtv, TRUE, &dsv);
+
+	cube.Draw(commandList.Get());
 
 	D3D12_RESOURCE_BARRIER toPresent = Transition(CurrentBackBuffer(),
 		D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
@@ -266,8 +283,7 @@ void Game::OnResize()
 	clearValue.DepthStencil.Depth = 1.0f;
 	clearValue.DepthStencil.Stencil = 0;
 
-	D3D12_HEAP_PROPERTIES heapProps = {};
-	heapProps.Type = D3D12_HEAP_TYPE_DEFAULT;
+	D3D12_HEAP_PROPERTIES heapProps = HeapProps(D3D12_HEAP_TYPE_DEFAULT);
 
 	ThrowIfFailed(device->CreateCommittedResource(&heapProps, D3D12_HEAP_FLAG_NONE, &depthDesc,
 		D3D12_RESOURCE_STATE_DEPTH_WRITE, &clearValue, IID_PPV_ARGS(&depthStencilBuffer)),
